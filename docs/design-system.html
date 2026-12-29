@@ -1,0 +1,1696 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Soft Glass UI · Design System · Monitor de CVEs</title>
+  <meta name="description" content="Sistema de design Soft Glass UI baseado em docs/DESIGN.md para o Monitor de CVEs em React + Laravel." />
+  <style>
+    /* ======================================================================
+       SOFT GLASS UI — TOKENS CANÔNICOS (espelhar em resources/css/tokens.css)
+       Sem dependências externas: DM Sans deve ser empacotada localmente (.woff2)
+       ====================================================================== */
+    :root {
+      /* Tokens exatos extraídos de soft-glass-ui-nando.nandinhos.chatgpt.site (glass.css) */
+      --sg-bg-top: #f1f2f6;
+      --sg-bg-mid: #dce2f0;
+      --sg-bg-bot: #cbd5e9;
+      --sg-surface: linear-gradient(145deg, #fafbff9e, #e7eaf2a6 40%, #dde2eecc);
+      --sg-surface-strong: rgba(250, 251, 255, 0.88);
+      --sg-surface-solid: #e6ecf5;
+      --sg-surface-recessed: #d6dce8;
+      --sg-glass-tint: 0.72;
+      --sg-blur: 14px;
+
+      /* Bordas & Luz */
+      --sg-border-light: rgba(255, 255, 255, 0.82);
+      --sg-border-subtle: rgba(114, 130, 158, 0.16);
+      --sg-border-focus: rgba(20, 139, 255, 0.55);
+      --sg-connector: #6293d5;
+
+      /* Texto */
+      --sg-ink: #171e32;
+      --sg-ink-secondary: #3b465e;
+      --sg-muted: #616c81;
+      --sg-on-accent: #ffffff;
+
+      /* Destaque Cobalto */
+      --sg-accent: #075fce;
+      --sg-accent-light: #429eff;
+      --sg-accent-deep: #0452a8;
+      --sg-accent-grad: linear-gradient(#429eff 0%, #0869e8 56%, #3496f2 100%);
+      --sg-accent-glow: 0 6px 14px #0a53b95c, 0 0 22px #237cf43d, inset 0 2px 5px #ffffffa6, inset 0 -2px 3px #0452a880, 0 1px 1px #fff;
+      --sg-dark: linear-gradient(#48526a, #222943 58%, #384f87);
+      --sg-island: linear-gradient(178deg, #323749, #101525 66%, #1d3261);
+
+      /* Semântica de Severidade CVE */
+      --sg-crit-bg: rgba(217, 45, 66, 0.12);
+      --sg-crit-ink: #b41f36;
+      --sg-crit-dot: #e12d47;
+      --sg-high-bg: rgba(226, 109, 14, 0.13);
+      --sg-high-ink: #a84a06;
+      --sg-high-dot: #eb7211;
+      --sg-med-bg: rgba(202, 148, 0, 0.14);
+      --sg-med-ink: #805c00;
+      --sg-med-dot: #d49b00;
+      --sg-low-bg: rgba(8, 105, 232, 0.11);
+      --sg-low-ink: #0753b8;
+      --sg-low-dot: #0869e8;
+      --sg-ok-bg: rgba(16, 148, 104, 0.12);
+      --sg-ok-ink: #0b6e4e;
+      --sg-ok-dot: #12a072;
+
+      /* Sombras Neumórficas exatas (glass.css) */
+      --sg-shadow-out:
+        8px 13px 24px rgba(49, 64, 109, 0.23),
+        -8px -9px 19px #ffffffde,
+        inset 1.5px 2px 3px rgba(255, 255, 255, 0.92),
+        inset -1px -2px 4px #8999b33b;
+      --sg-shadow-out-sm:
+        4px 7px 13px #3c4d7b40,
+        -5px -6px 12px #ffffffed,
+        inset 1px 2px 3px #fff9,
+        inset -1px -2px 3px #98a5be40;
+      --sg-shadow-in:
+        inset 3px 5px 10px #5766804a,
+        inset -3px -4px 7px #ffffffdb,
+        0 1px 2px #ffffffdb;
+      --sg-shadow-in-sm:
+        inset 3px 5px 10px #57668040,
+        inset -3px -4px 7px #ffffffdb,
+        0 1px 2px #ffffffd0;
+      --sg-shadow-depth: 1;
+
+      /* Raios */
+      --sg-r-xs: 10px;
+      --sg-r-sm: 14px;
+      --sg-r-md: 20px;
+      --sg-r-lg: 28px;
+      --sg-r-pill: 999px;
+
+      /* Tipografia */
+      --sg-font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --sg-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      /* Movimento */
+      --sg-ease: cubic-bezier(0.2, 0.86, 0.24, 1.22);
+      --sg-ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --sg-dur-fast: 180ms;
+      --sg-dur-base: 320ms;
+      --sg-dur-slow: 480ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sg-font);
+      color: var(--sg-ink);
+      background-color: #dbe1ee;
+      background-image:
+        radial-gradient(ellipse at 8% 16%, #d4e4ff 0, transparent 26%),
+        radial-gradient(ellipse at 92% 80%, #b7cae9 0, transparent 40%),
+        linear-gradient(158deg, #f1f2f6, #dce2f0 51%, #cbd5e9);
+      background-attachment: fixed;
+      line-height: 1.36;
+      font-weight: 550;
+      letter-spacing: -0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Superfícies */
+    .sg-shell {
+      width: 91%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    .sg-card {
+      background: var(--sg-surface);
+      backdrop-filter: blur(var(--sg-blur)) saturate(140%);
+      -webkit-backdrop-filter: blur(var(--sg-blur)) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 1.5em;
+      box-shadow: var(--sg-shadow-out);
+      padding: 22px;
+      transition: transform var(--sg-dur-base) var(--sg-ease), box-shadow var(--sg-dur-base) var(--sg-ease-smooth);
+    }
+
+    .sg-card-flat {
+      background: rgba(244, 248, 255, 0.56);
+      border: 1px solid var(--sg-border-subtle);
+      border-radius: var(--sg-r-md);
+      padding: 16px;
+    }
+
+    .sg-recessed {
+      background: var(--sg-surface-recessed);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: var(--sg-r-md);
+      box-shadow: var(--sg-shadow-in);
+    }
+
+    /* Foco acessível */
+    :is(button, a, input, select, summary, [tabindex]):focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--sg-border-focus), var(--sg-shadow-out-sm);
+    }
+
+    /* Cabeçalho em vidro */
+    .sg-topbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      margin-bottom: 28px;
+      border-radius: var(--sg-r-pill);
+      background: rgba(246, 249, 255, 0.74);
+      backdrop-filter: blur(22px) saturate(1.3);
+      -webkit-backdrop-filter: blur(22px) saturate(1.3);
+      border: 1px solid var(--sg-border-light);
+      box-shadow: var(--sg-shadow-out-sm);
+      flex-wrap: wrap;
+    }
+
+    .sg-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--sg-ink);
+    }
+
+    .sg-brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--sg-accent-grad);
+      color: #fff;
+      box-shadow: var(--sg-accent-glow);
+    }
+
+    .sg-brand strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sg-brand span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--sg-muted);
+    }
+
+    .sg-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--sg-r-pill);
+      background: var(--sg-surface-recessed);
+      box-shadow: var(--sg-shadow-in-sm);
+    }
+
+    .sg-nav-pills a {
+      padding: 7px 14px;
+      border-radius: var(--sg-r-pill);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sg-muted);
+      text-decoration: none;
+      transition: all var(--sg-dur-fast) var(--sg-ease-smooth);
+    }
+
+    .sg-nav-pills a:hover {
+      color: var(--sg-ink);
+    }
+
+    .sg-nav-pills a.is-active {
+      background: var(--sg-accent-grad);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(8, 105, 232, 0.28);
+    }
+
+    .sg-status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sg-ok-ink);
+      padding: 7px 12px;
+      border-radius: var(--sg-r-pill);
+      background: var(--sg-ok-bg);
+    }
+
+    .sg-status-dot::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sg-ok-dot);
+      box-shadow: 0 0 0 4px rgba(18, 160, 114, 0.18);
+    }
+
+    /* Seções */
+    .sg-section {
+      margin-bottom: 36px;
+    }
+
+    .sg-section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .sg-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--sg-accent);
+      margin: 0 0 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 750;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .sg-lead {
+      margin: 8px 0 0;
+      max-width: 68ch;
+      color: var(--sg-muted);
+      font-size: 15px;
+    }
+
+    .sg-meta {
+      font-size: 12.5px;
+      color: var(--sg-muted);
+    }
+
+    /* Hero + KPIs */
+    .sg-hero {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .sg-kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .sg-kpi {
+      border-radius: var(--sg-r-md);
+      background: rgba(247, 250, 255, 0.78);
+      border: 1px solid var(--sg-border-light);
+      box-shadow: var(--sg-shadow-out-sm);
+      padding: 16px;
+    }
+
+    .sg-kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sg-muted);
+    }
+
+    .sg-kpi-val {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      color: var(--sg-ink);
+    }
+
+    .sg-kpi-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--sg-muted);
+    }
+
+    /* Paleta */
+    .sg-swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .sg-swatch {
+      appearance: none;
+      text-align: left;
+      cursor: pointer;
+      border: 1px solid var(--sg-border-light);
+      border-radius: var(--sg-r-md);
+      background: rgba(247, 250, 255, 0.78);
+      box-shadow: var(--sg-shadow-out-sm);
+      padding: 10px;
+      transition: transform var(--sg-dur-fast) var(--sg-ease);
+      font-family: inherit;
+    }
+
+    .sg-swatch:hover {
+      transform: translateY(-2px);
+    }
+
+    .sg-swatch:active {
+      transform: scale(0.98);
+    }
+
+    .sg-swatch-chip {
+      height: 62px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      margin-bottom: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .sg-swatch-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sg-ink);
+    }
+
+    .sg-swatch-hex {
+      display: block;
+      margin-top: 2px;
+      font-family: var(--sg-mono);
+      font-size: 11.5px;
+      color: var(--sg-muted);
+    }
+
+    /* Tipografia + Elevação */
+    .sg-found-split {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+
+    .sg-type-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 14px;
+      align-items: baseline;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--sg-border-subtle);
+    }
+
+    .sg-type-row:last-child {
+      border-bottom: 0;
+    }
+
+    .sg-type-meta {
+      font-family: var(--sg-mono);
+      font-size: 11px;
+      color: var(--sg-muted);
+    }
+
+    .sg-elev-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .sg-elev-box {
+      padding: 18px;
+      border-radius: var(--sg-r-md);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .sg-elev-out {
+      background: var(--sg-surface-strong);
+      border: 1px solid var(--sg-border-light);
+      box-shadow: var(--sg-shadow-out-sm);
+    }
+
+    .sg-elev-in {
+      background: var(--sg-surface-recessed);
+      box-shadow: var(--sg-shadow-in);
+    }
+
+    .sg-elev-cobalt {
+      background: var(--sg-accent-grad);
+      color: #fff;
+      box-shadow: var(--sg-accent-glow);
+    }
+
+    .sg-elev-glass {
+      background: rgba(255, 255, 255, 0.44);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 24px rgba(108, 128, 162, 0.22);
+    }
+
+    /* Grade Principal Soft Glass UI (3 / 2 / 1 colunas exatas do responsive.css) */
+    .sg-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5%;
+      align-items: start;
+    }
+
+    .sg-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    /* Botões circulares de controle */
+    .sg-ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .sg-circle-btn {
+      appearance: none;
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--sg-border-light);
+      background: linear-gradient(155deg, #f8fbff, #dde5f1);
+      color: var(--sg-ink);
+      box-shadow: var(--sg-shadow-out-sm);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform var(--sg-dur-fast) var(--sg-ease), background var(--sg-dur-fast), color var(--sg-dur-fast), box-shadow var(--sg-dur-fast);
+    }
+
+    .sg-circle-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .sg-circle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sg-circle-btn.is-active {
+      background: var(--sg-accent-grad);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: var(--sg-accent-glow);
+    }
+
+    /* Botões padrão */
+    .sg-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: var(--sg-r-pill);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 650;
+      cursor: pointer;
+      border: 1px solid var(--sg-border-light);
+      background: linear-gradient(160deg, #f7faff, #dee6f2);
+      color: var(--sg-ink);
+      box-shadow: var(--sg-shadow-out-sm);
+      transition: transform var(--sg-dur-fast) var(--sg-ease), box-shadow var(--sg-dur-fast), filter var(--sg-dur-fast);
+    }
+
+    .sg-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .sg-btn:active {
+      transform: scale(0.97);
+    }
+
+    .sg-btn-primary {
+      background: var(--sg-accent-grad);
+      color: var(--sg-on-accent);
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: var(--sg-accent-glow);
+    }
+
+    .sg-btn-ghost {
+      background: transparent;
+      border-color: var(--sg-border-subtle);
+      box-shadow: none;
+      color: var(--sg-ink-secondary);
+    }
+
+    .sg-btn-sm {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .sg-btn-block {
+      width: 100%;
+    }
+
+    /* Sliders */
+    .sg-slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sg-slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sg-ink-secondary);
+    }
+
+    .sg-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: var(--sg-r-pill);
+      background: var(--sg-surface-recessed);
+      box-shadow: var(--sg-shadow-in-sm);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sg-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--sg-accent-grad);
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(8, 105, 232, 0.36);
+      transition: transform var(--sg-dur-fast) var(--sg-ease);
+    }
+
+    .sg-range::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    /* Toggle Switch */
+    .sg-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+    }
+
+    .sg-switch-row + .sg-switch-row {
+      border-top: 1px solid var(--sg-border-subtle);
+    }
+
+    .sg-switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: var(--sg-r-pill);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: var(--sg-surface-recessed);
+      box-shadow: var(--sg-shadow-in-sm);
+      cursor: pointer;
+      padding: 0;
+      transition: background var(--sg-dur-base) var(--sg-ease-smooth);
+      flex-shrink: 0;
+    }
+
+    .sg-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 3px 8px rgba(45, 62, 92, 0.25);
+      transition: transform var(--sg-dur-base) var(--sg-ease);
+    }
+
+    .sg-switch[aria-checked="true"] {
+      background: var(--sg-accent-grad);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.14), 0 6px 14px rgba(8, 105, 232, 0.28);
+    }
+
+    .sg-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    /* Campo de busca rebaixado */
+    .sg-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      height: 44px;
+      border-radius: var(--sg-r-pill);
+      background: var(--sg-surface-recessed);
+      box-shadow: var(--sg-shadow-in-sm);
+      border: 1px solid transparent;
+      transition: border-color var(--sg-dur-fast), box-shadow var(--sg-dur-fast);
+    }
+
+    .sg-search:focus-within {
+      border-color: var(--sg-accent);
+      box-shadow: 0 0 0 4px rgba(8, 105, 232, 0.16), var(--sg-shadow-in-sm);
+      background: rgba(248, 251, 255, 0.92);
+    }
+
+    .sg-search input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--sg-ink);
+    }
+
+    .sg-search input::placeholder {
+      color: var(--sg-muted);
+    }
+
+    /* Etiquetas / Filtros */
+    .sg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sg-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--sg-r-pill);
+      border: 1px solid var(--sg-border-light);
+      background: rgba(246, 250, 255, 0.72);
+      color: var(--sg-ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--sg-shadow-out-sm);
+      transition: all var(--sg-dur-fast) var(--sg-ease);
+    }
+
+    .sg-chip.is-active {
+      background: var(--sg-accent-grad);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(8, 105, 232, 0.28);
+    }
+
+    /* Badges de Severidade */
+    .sg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--sg-r-pill);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .sg-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .sg-badge-crit { background: var(--sg-crit-bg); color: var(--sg-crit-ink); }
+    .sg-badge-crit::before { background: var(--sg-crit-dot); }
+    .sg-badge-high { background: var(--sg-high-bg); color: var(--sg-high-ink); }
+    .sg-badge-high::before { background: var(--sg-high-dot); }
+    .sg-badge-med { background: var(--sg-med-bg); color: var(--sg-med-ink); }
+    .sg-badge-med::before { background: var(--sg-med-dot); }
+    .sg-badge-low { background: var(--sg-low-bg); color: var(--sg-low-ink); }
+    .sg-badge-low::before { background: var(--sg-low-dot); }
+    .sg-badge-ok { background: var(--sg-ok-bg); color: var(--sg-ok-ink); }
+    .sg-badge-ok::before { background: var(--sg-ok-dot); }
+
+    /* Lista de CVEs */
+    .sg-cve-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sg-cve-item {
+      border-radius: var(--sg-r-md);
+      background: rgba(248, 251, 255, 0.78);
+      border: 1px solid var(--sg-border-light);
+      box-shadow: var(--sg-shadow-out-sm);
+      overflow: hidden;
+    }
+
+    .sg-cve-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 15px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sg-cve-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .sg-cve-id {
+      font-family: var(--sg-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--sg-accent);
+    }
+
+    .sg-cve-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .sg-cve-body {
+      padding: 0 15px 14px;
+      font-size: 12.5px;
+      color: var(--sg-ink-secondary);
+      border-top: 1px solid var(--sg-border-subtle);
+      padding-top: 11px;
+    }
+
+    /* Bloco de comando copiável (pílula elevada clara fiel à referência) */
+    .sg-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px 10px 14px;
+      border-radius: var(--sg-r-pill);
+      background: var(--sg-surface);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow: var(--sg-shadow-out-sm);
+      color: var(--sg-ink);
+      font-family: var(--sg-mono);
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    .sg-cmd button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: var(--sg-silver);
+      color: var(--sg-accent);
+      box-shadow: var(--sg-shadow-out-sm);
+      border-radius: var(--sg-r-pill);
+      padding: 5px 11px;
+      font-family: var(--sg-font);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sg-cmd button:hover {
+      background: var(--sg-accent-grad);
+      color: #fff;
+    }
+
+    /* Ilha dinâmica do monitor */
+    .sg-island {
+      background: var(--sg-island);
+      color: #f4f7fc;
+      border-radius: var(--sg-r-pill);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 26px rgba(17, 25, 44, 0.28);
+    }
+
+    .sg-island-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #439aff;
+      box-shadow: 0 0 0 5px rgba(67, 154, 255, 0.24);
+    }
+
+    .sg-island small {
+      color: #9ba8c4;
+      font-size: 11.5px;
+    }
+
+    /* Progresso */
+    .sg-progress {
+      height: 11px;
+      border-radius: var(--sg-r-pill);
+      background: var(--sg-surface-recessed);
+      box-shadow: var(--sg-shadow-in-sm);
+      overflow: hidden;
+    }
+
+    .sg-progress > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--sg-accent-grad);
+      transition: width var(--sg-dur-slow) var(--sg-ease-smooth);
+    }
+
+    /* Calendário */
+    .sg-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .sg-cal-dow {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--sg-muted);
+      padding-bottom: 4px;
+    }
+
+    .sg-cal-day {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      border-radius: 11px;
+      height: 32px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sg-ink-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: all var(--sg-dur-fast) var(--sg-ease);
+    }
+
+    .sg-cal-day:hover {
+      background: rgba(8, 105, 232, 0.1);
+    }
+
+    .sg-cal-day.is-selected {
+      background: var(--sg-accent-grad);
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(8, 105, 232, 0.30);
+    }
+
+    .sg-cal-day.has-alert::after {
+      content: "";
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--sg-crit-dot);
+    }
+
+    .sg-cal-day.is-selected.has-alert::after {
+      background: #fff;
+    }
+
+    /* Barra inferior em vidro (estilo "barra sobre o mar") */
+    .sg-glass-dock {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+      padding: 8px;
+      border-radius: var(--sg-r-pill);
+      background: linear-gradient(135deg, rgba(16, 104, 214, 0.24), rgba(255, 255, 255, 0.48));
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 28px rgba(8, 105, 232, 0.16);
+    }
+
+    .sg-dock-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--sg-ink);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: var(--sg-r-pill);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--sg-dur-fast) var(--sg-ease);
+    }
+
+    .sg-dock-btn.is-active {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--sg-accent);
+      box-shadow: 0 4px 12px rgba(8, 105, 232, 0.18);
+    }
+
+    /* Barra de demonstração de curva */
+    .sg-motion-track {
+      height: 44px;
+      padding: 6px;
+      border-radius: var(--sg-r-pill);
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .sg-motion-puck {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--sg-accent-grad);
+      box-shadow: var(--sg-accent-glow);
+      transition: transform 520ms var(--sg-ease);
+    }
+
+    .sg-motion-track.is-end .sg-motion-puck {
+      transform: translateX(calc(100cqi - 44px));
+    }
+
+    .sg-motion-wrap {
+      container-type: inline-size;
+    }
+
+    /* Toast */
+    .sg-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #171e32;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--sg-r-pill);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 14px 32px rgba(23, 30, 50, 0.35);
+      transition: all var(--sg-dur-base) var(--sg-ease);
+      z-index: 90;
+    }
+
+    .sg-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Grid de componentes extras */
+    .sg-comp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .sg-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Responsividade fiel ao docs/DESIGN.md */
+    @media (max-width: 1039px) {
+      .sg-hero,
+      .sg-found-split,
+      .sg-comp-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sg-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 699px) {
+      .sg-shell {
+        max-width: 392px;
+        padding: 16px 12px 52px;
+      }
+
+      .sg-board {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .sg-topbar {
+        border-radius: var(--sg-r-md);
+      }
+
+      .sg-nav-pills {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .sg-nav-pills a {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sg-shell">
+    <!-- BARRA SUPERIOR EM VIDRO -->
+    <header class="sg-topbar" aria-label="Navegação principal do Design System">
+      <a class="sg-brand" href="#topo">
+        <span class="sg-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div>
+          <strong>Sentinel CVE</strong>
+          <span>Soft Glass UI · Design System</span>
+        </div>
+      </a>
+
+      <nav class="sg-nav-pills" aria-label="Seções">
+        <a href="#fundamentos" class="is-active">Fundamentos</a>
+        <a href="#painel">Painel</a>
+        <a href="#componentes">Componentes</a>
+      </nav>
+
+      <span class="sg-status-dot">122 projetos mapeados</span>
+    </header>
+
+    <!-- HERO -->
+    <section id="topo" class="sg-section sg-hero">
+      <div class="sg-card">
+        <p class="sg-eyebrow">Base oficial · React + Laravel</p>
+        <h1>Soft Glass UI para monitoramento crítico de CVEs</h1>
+        <p class="sg-lead">
+          Guia visual vivo e catálogo de componentes derivado de <code>docs/DESIGN.md</code>. Clique em qualquer cor para copiar o token CSS, ajuste o vidro e a profundidade ao vivo, e filtre os achados reais coletados de <code>/home/nandodev/projects</code> via Firecrawl MCP.
+        </p>
+        <div class="sg-row" style="margin-top: 20px;">
+          <a href="#painel" class="sg-btn sg-btn-primary" style="text-decoration:none;">Explorar painel vivo</a>
+          <a href="#componentes" class="sg-btn" style="text-decoration:none;">Ver componentes base</a>
+        </div>
+      </div>
+
+      <div class="sg-kpi-grid">
+        <div class="sg-kpi">
+          <div class="sg-kpi-label">Diretórios /projects</div>
+          <div class="sg-kpi-val">199</div>
+          <div class="sg-kpi-sub">122 classificados</div>
+        </div>
+        <div class="sg-kpi">
+          <div class="sg-kpi-label">Apps Laravel</div>
+          <div class="sg-kpi-val">58</div>
+          <div class="sg-kpi-sub">34 em v13 · 23 em v12</div>
+        </div>
+        <div class="sg-kpi">
+          <div class="sg-kpi-label">React / Next.js</div>
+          <div class="sg-kpi-val">32</div>
+          <div class="sg-kpi-sub">24 React · 8 Next.js</div>
+        </div>
+        <div class="sg-kpi">
+          <div class="sg-kpi-label">Alertas críticos</div>
+          <div class="sg-kpi-val" style="color: var(--sg-crit-ink);">5</div>
+          <div class="sg-kpi-sub">Varredura Firecrawl inicial</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNDAMENTOS: PALETA -->
+    <section id="fundamentos" class="sg-section">
+      <div class="sg-section-head">
+        <div>
+          <p class="sg-eyebrow">Fundamentos</p>
+          <h2>Paleta de cores e tokens semânticos</h2>
+        </div>
+        <span class="sg-meta">Clique em um bloco para copiar a variável CSS</span>
+      </div>
+
+      <div class="sg-swatch-grid">
+        <button class="sg-swatch" data-copy="--sg-bg-top: #edf2f8;" type="button">
+          <span class="sg-swatch-chip" style="background: linear-gradient(142deg, #edf2f8, #ced8e6);"></span>
+          <span class="sg-swatch-name">Superfície clara</span>
+          <span class="sg-swatch-hex">#EDF2F8 → #CED8E6</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-accent: #0869e8;" type="button">
+          <span class="sg-swatch-chip" style="background: linear-gradient(155deg, #439aff, #0869e8 55%, #0550ba);"></span>
+          <span class="sg-swatch-name">Cobalto ativo</span>
+          <span class="sg-swatch-hex">#0869E8</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-ink: #171e32;" type="button">
+          <span class="sg-swatch-chip" style="background: #171e32;"></span>
+          <span class="sg-swatch-name">Texto principal</span>
+          <span class="sg-swatch-hex">#171E32</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-muted: #616c81;" type="button">
+          <span class="sg-swatch-chip" style="background: #616c81;"></span>
+          <span class="sg-swatch-name">Metadados</span>
+          <span class="sg-swatch-hex">#616C81</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-crit-dot: #e12d47;" type="button">
+          <span class="sg-swatch-chip" style="background: #e12d47;"></span>
+          <span class="sg-swatch-name">Severidade crítica</span>
+          <span class="sg-swatch-hex">#E12D47</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-high-dot: #eb7211;" type="button">
+          <span class="sg-swatch-chip" style="background: #eb7211;"></span>
+          <span class="sg-swatch-name">Severidade alta</span>
+          <span class="sg-swatch-hex">#EB7211</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-med-dot: #d49b00;" type="button">
+          <span class="sg-swatch-chip" style="background: #d49b00;"></span>
+          <span class="sg-swatch-name">Severidade média</span>
+          <span class="sg-swatch-hex">#D49B00</span>
+        </button>
+        <button class="sg-swatch" data-copy="--sg-ok-dot: #12a072;" type="button">
+          <span class="sg-swatch-chip" style="background: #12a072;"></span>
+          <span class="sg-swatch-name">Seguro / atualizado</span>
+          <span class="sg-swatch-hex">#12A072</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TIPOGRAFIA & RELEVO -->
+    <section class="sg-section sg-found-split">
+      <div class="sg-card">
+        <p class="sg-eyebrow">Tipografia</p>
+        <h2>Escala DM Sans (local) + Monoespaçada</h2>
+        <div style="margin-top: 10px;">
+          <div class="sg-type-row">
+            <span class="sg-type-meta">40 / 750</span>
+            <span style="font-size: 30px; font-weight: 750; letter-spacing: -0.03em;">Monitor de CVEs</span>
+          </div>
+          <div class="sg-type-row">
+            <span class="sg-type-meta">21 / 700</span>
+            <span style="font-size: 21px; font-weight: 700; letter-spacing: -0.025em;">Projetos críticos afetados</span>
+          </div>
+          <div class="sg-type-row">
+            <span class="sg-type-meta">15 / 500</span>
+            <span style="font-size: 15px; color: var(--sg-ink-secondary);">Varredura automática até a notificação; atualização manual assistida.</span>
+          </div>
+          <div class="sg-type-row">
+            <span class="sg-type-meta">12.5 / 600</span>
+            <span style="font-size: 12.5px; color: var(--sg-muted);">Última checagem em /home/nandodev/projects · PHP 8.4.1 detectado</span>
+          </div>
+          <div class="sg-type-row">
+            <span class="sg-type-meta">Mono 12</span>
+            <span style="font-family: var(--sg-mono); font-size: 12px; color: var(--sg-accent);">CVE-2026-109618 · CVSS 9.2</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-card">
+        <p class="sg-eyebrow">Relevo & Movimento</p>
+        <h2>Superfícies duplas e curva elástica</h2>
+        <div class="sg-elev-grid">
+          <div class="sg-elev-box sg-elev-out">Elevado<br/><span class="sg-meta">--sg-shadow-out</span></div>
+          <div class="sg-elev-box sg-elev-in">Rebaixado<br/><span class="sg-meta">--sg-shadow-in</span></div>
+          <div class="sg-elev-box sg-elev-cobalt">Ativo Cobalto<br/><span style="font-size: 11px; opacity: 0.85;">#0869E8</span></div>
+          <div class="sg-elev-box sg-elev-glass">Vidro Fosco<br/><span class="sg-meta">blur(18px)</span></div>
+        </div>
+
+        <div style="margin-top: 18px;" class="sg-motion-wrap">
+          <div class="sg-slider-head" style="margin-bottom: 8px;">
+            <span>Curva base: <code>cubic-bezier(.2,.86,.24,1.22)</code></span>
+            <button type="button" class="sg-btn sg-btn-sm" id="btnTestMotion">Testar</button>
+          </div>
+          <div class="sg-recessed sg-motion-track" id="motionTrack">
+            <div class="sg-motion-puck"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPOSIÇÃO 3 COLUNAS SOFT GLASS UI (PAINEL VIVO) -->
+    <section id="painel" class="sg-section">
+      <div class="sg-section-head">
+        <div>
+          <p class="sg-eyebrow">Aplicação ao vivo · 3 / 2 / 1 colunas</p>
+          <h2>Protótipo interativo do Monitor de CVEs</h2>
+        </div>
+        <span class="sg-meta">Dados reais de <code>/projects</code> + Firecrawl MCP</span>
+      </div>
+
+      <div class="sg-board">
+        <!-- COLUNA ESQUERDA: Controles e Ferramentas -->
+        <div class="sg-col">
+          <div class="sg-card">
+            <h3>Central de controle</h3>
+            <p class="sg-meta" style="margin: 4px 0 14px;">Ações rápidas do scanner</p>
+
+            <div class="sg-ctrl-grid" style="margin-bottom: 18px;">
+              <button class="sg-circle-btn is-active" type="button" aria-label="Scanner ativo" data-toggle-circle>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              </button>
+              <button class="sg-circle-btn" type="button" aria-label="Alertas sonoros" data-toggle-circle>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </button>
+              <button class="sg-circle-btn" type="button" aria-label="Sincronizar NVD" data-toggle-circle>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button class="sg-circle-btn" type="button" aria-label="Exportar relatório" data-toggle-circle>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+              </button>
+            </div>
+
+            <div class="sg-slider-group" style="margin-bottom: 14px;">
+              <div class="sg-slider-head">
+                <label for="tintRange">Intensidade do vidro</label>
+                <span id="tintValue">72%</span>
+              </div>
+              <input id="tintRange" class="sg-range" type="range" min="45" max="92" value="72" />
+            </div>
+
+            <div class="sg-slider-group" style="margin-bottom: 18px;">
+              <div class="sg-slider-head">
+                <label for="cvssRange">Filtro mínimo CVSS</label>
+                <span id="cvssValue">7.0</span>
+              </div>
+              <input id="cvssRange" class="sg-range" type="range" min="0" max="10" step="0.5" value="7" />
+            </div>
+
+            <button class="sg-btn sg-btn-primary sg-btn-block" type="button" id="btnSimulateScan">
+              Executar varredura de CVEs
+            </button>
+          </div>
+
+          <div class="sg-card">
+            <h3>Automação</h3>
+            <div class="sg-switch-row">
+              <div>
+                <div style="font-size: 13.5px; font-weight: 650;">Varredura diária</div>
+                <div class="sg-meta">Execução via Laravel Scheduler</div>
+              </div>
+              <button class="sg-switch" role="switch" aria-checked="true" aria-label="Ativar varredura diária" type="button"></button>
+            </div>
+            <div class="sg-switch-row">
+              <div>
+                <div style="font-size: 13.5px; font-weight: 650;">Notificar críticos</div>
+                <div class="sg-meta">CVSS &ge; 9.0 em tempo real</div>
+              </div>
+              <button class="sg-switch" role="switch" aria-checked="true" aria-label="Ativar notificação de críticos" type="button"></button>
+            </div>
+            <div class="sg-switch-row">
+              <div>
+                <div style="font-size: 13.5px; font-weight: 650;">Bloqueio de auto-update</div>
+                <div class="sg-meta">Atualizações sempre manuais</div>
+              </div>
+              <button class="sg-switch" role="switch" aria-checked="true" aria-label="Manter atualizações manuais" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA CENTRAL: Dados, Busca e CVEs -->
+        <div class="sg-col">
+          <div class="sg-card">
+            <div class="sg-search" style="margin-bottom: 14px;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#616c81" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="cveSearch" type="search" placeholder="Buscar CVE, stack ou projeto..." aria-label="Buscar CVEs" />
+            </div>
+
+            <div class="sg-chips" style="margin-bottom: 16px;" role="group" aria-label="Filtrar por stack">
+              <button class="sg-chip is-active" data-stack="all" type="button">Todas</button>
+              <button class="sg-chip" data-stack="php" type="button">PHP / Laravel</button>
+              <button class="sg-chip" data-stack="next" type="button">React / Next.js</button>
+              <button class="sg-chip" data-stack="livewire" type="button">Livewire / Filament</button>
+            </div>
+
+            <div class="sg-cve-list" id="cveList">
+              <details class="sg-cve-item" data-stack="php" data-cvss="9.2" open>
+                <summary>
+                  <div>
+                    <div class="sg-cve-id">CVE-2026-109618 / 109619</div>
+                    <div class="sg-cve-title">PHP 8.4.1 local abaixo do patch 8.4.27</div>
+                  </div>
+                  <span class="sg-badge sg-badge-crit">9.2 Crítica</span>
+                </summary>
+                <div class="sg-cve-body">
+                  Ambiente host em <strong>PHP 8.4.1</strong>. Atualizações mínimas: <code>8.5.12</code>, <code>8.4.27</code>, <code>8.3.36</code> ou <code>8.2.35</code>.
+                  <div class="sg-cmd" style="margin-top: 10px;">
+                    <span>herd php:update 8.4 # ou atualizar runtime local</span>
+                    <button type="button" data-copy="php -v">Copiar</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="sg-cve-item" data-stack="next" data-cvss="10.0">
+                <summary>
+                  <div>
+                    <div class="sg-cve-id">CVE-2025-55182 · React2Shell</div>
+                    <div class="sg-cve-title">RCE em React Server Components / Next.js</div>
+                  </div>
+                  <span class="sg-badge sg-badge-crit">10.0 Crítica</span>
+                </summary>
+                <div class="sg-cve-body">
+                  Afeta apps Next.js e React 19 (ex.: <code>estoque_teste ^15.1.4</code>, <code>nexus 14.2.0</code>, <code>pdf-web-nando 14.2.15</code>). Revisar <code>package-lock.json</code>.
+                  <div class="sg-cmd" style="margin-top: 10px;">
+                    <span>npm install next@latest react@latest react-dom@latest</span>
+                    <button type="button" data-copy="npm install next@latest react@latest react-dom@latest">Copiar</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="sg-cve-item" data-stack="livewire" data-cvss="9.8">
+                <summary>
+                  <div>
+                    <div class="sg-cve-id">GHSA-cj62 · Livewire 4</div>
+                    <div class="sg-cve-title">RCE sem login em componentes paginados</div>
+                  </div>
+                  <span class="sg-badge sg-badge-crit">9.8 Crítica</span>
+                </summary>
+                <div class="sg-cve-body">
+                  Afeta Livewire <code>4.3.2</code> a <code>4.4.13</code>. Versão corrigida: <strong>4.4.14</strong>. (Livewire 3.x não afetado.)
+                  <div class="sg-cmd" style="margin-top: 10px;">
+                    <span>composer update livewire/livewire:^4.4.14</span>
+                    <button type="button" data-copy="composer update livewire/livewire:^4.4.14">Copiar</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="sg-cve-item" data-stack="php" data-cvss="8.1">
+                <summary>
+                  <div>
+                    <div class="sg-cve-id">Laravel Framework 2026</div>
+                    <div class="sg-cve-title">Mínimos seguros: 13.46.0 ou 12.77.0</div>
+                  </div>
+                  <span class="sg-badge sg-badge-high">8.1 Alta</span>
+                </summary>
+                <div class="sg-cve-body">
+                  58 projetos Laravel detectados (incluindo <code>nexus</code> em <code>^11.0</code>, que precisa de upgrade de major).
+                  <div class="sg-cmd" style="margin-top: 10px;">
+                    <span>composer update laravel/framework</span>
+                    <button type="button" data-copy="composer update laravel/framework">Copiar</button>
+                  </div>
+                </div>
+              </details>
+
+              <details class="sg-cve-item" data-stack="livewire" data-cvss="6.5">
+                <summary>
+                  <div>
+                    <div class="sg-cve-id">CVE-2026-48500 · Filament</div>
+                    <div class="sg-cve-title">Upload temporário e exposição em ações</div>
+                  </div>
+                  <span class="sg-badge sg-badge-med">6.5 Média</span>
+                </summary>
+                <div class="sg-cve-body">
+                  17 projetos Filament no workspace. Mínimos recomendados: <code>4.17.1+</code> ou <code>5.12.1+</code> conforme GHSA-qv43-q4qj-j3gv.
+                </div>
+              </details>
+            </div>
+            <p class="sg-meta" id="cveEmpty" style="display:none; text-align:center; padding:18px 0 4px;">
+              Nenhuma CVE corresponde aos filtros atuais.
+            </p>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: Ilha Dinâmica, Calendário e Navegação -->
+        <div class="sg-col">
+          <div class="sg-card">
+            <div class="sg-island" style="margin-bottom: 16px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="sg-island-pulse"></span>
+                <div>
+                  <div style="font-size: 12.5px; font-weight: 700;" id="scanStatusTitle">Monitor em vigília</div>
+                  <small id="scanStatusSub">Próxima varredura às 08:00</small>
+                </div>
+              </div>
+              <span style="font-family: var(--sg-mono); font-size: 11px; color: #7bb7ff;">NVD + FC</span>
+            </div>
+
+            <div class="sg-slider-head" style="margin-bottom: 6px;">
+              <span>Cobertura do inventário</span>
+              <strong>61% classificados</strong>
+            </div>
+            <div class="sg-progress" style="margin-bottom: 18px;">
+              <span style="width: 61%;"></span>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h3>Dezembro 2026</h3>
+              <span class="sg-meta" id="calSelectedLabel">Dia 29 selecionado</span>
+            </div>
+            <div class="sg-cal-grid" id="calGrid" aria-label="Calendário de varreduras"></div>
+          </div>
+
+          <div class="sg-glass-dock" role="tablist" aria-label="Navegação rápida">
+            <button class="sg-dock-btn is-active" type="button">Visão</button>
+            <button class="sg-dock-btn" type="button">Projetos</button>
+            <button class="sg-dock-btn" type="button">CVEs</button>
+            <button class="sg-dock-btn" type="button">Alertas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO BASE DE COMPONENTES -->
+    <section id="componentes" class="sg-section">
+      <div class="sg-section-head">
+        <div>
+          <p class="sg-eyebrow">Biblioteca reutilizável</p>
+          <h2>Variações base para os componentes React</h2>
+        </div>
+        <span class="sg-meta">Espelhar em <code>resources/js/components/ui/</code></span>
+      </div>
+
+      <div class="sg-comp-grid">
+        <div class="sg-card">
+          <h3>Botões e estados</h3>
+          <div class="sg-row" style="margin-top: 14px;">
+            <button class="sg-btn sg-btn-primary" type="button">Primário cobalto</button>
+            <button class="sg-btn" type="button">Soft elevated</button>
+            <button class="sg-btn sg-btn-ghost" type="button">Ghost</button>
+            <button class="sg-btn sg-btn-sm" type="button">Compacto</button>
+          </div>
+        </div>
+
+        <div class="sg-card">
+          <h3>Badges de severidade CVE</h3>
+          <div class="sg-row" style="margin-top: 14px;">
+            <span class="sg-badge sg-badge-crit">Crítica</span>
+            <span class="sg-badge sg-badge-high">Alta</span>
+            <span class="sg-badge sg-badge-med">Média</span>
+            <span class="sg-badge sg-badge-low">Baixa</span>
+            <span class="sg-badge sg-badge-ok">Atualizado</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="sg-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const toastEl = document.getElementById("toast");
+      let toastTimer;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2200);
+      }
+
+      // Copiar tokens e comandos
+      document.addEventListener("click", (e) => {
+        const copyTarget = e.target.closest("[data-copy]");
+        if (!copyTarget) return;
+        const text = copyTarget.getAttribute("data-copy");
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast("Copiado: " + text);
+          }).catch(() => showToast("Token selecionado: " + text));
+        } else {
+          showToast("Copie: " + text);
+        }
+      });
+
+      // Botões circulares toggle
+      document.querySelectorAll("[data-toggle-circle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.classList.toggle("is-active");
+        });
+      });
+
+      // Switches acessíveis
+      document.querySelectorAll(".sg-switch").forEach((sw) => {
+        sw.addEventListener("click", () => {
+          const next = sw.getAttribute("aria-checked") !== "true";
+          sw.setAttribute("aria-checked", String(next));
+        });
+      });
+
+      // Glass tint ao vivo (atualiza transparência real dos cards)
+      const tintRange = document.getElementById("tintRange");
+      const tintValue = document.getElementById("tintValue");
+      tintRange.addEventListener("input", () => {
+        const pct = Number(tintRange.value);
+        tintValue.textContent = pct + "%";
+        const a1 = Math.min(0.95, pct / 100).toFixed(2);
+        const a2 = Math.min(0.95, (pct + 6) / 100).toFixed(2);
+        document.documentElement.style.setProperty(
+          "--sg-surface",
+          `linear-gradient(145deg, rgba(250,251,255,${a1}), rgba(231,234,242,${a1}) 40%, rgba(221,226,238,${a2}))`
+        );
+      });
+
+      // Filtro combinado (texto + stack + CVSS)
+      const searchInput = document.getElementById("cveSearch");
+      const cvssRange = document.getElementById("cvssRange");
+      const cvssValue = document.getElementById("cvssValue");
+      const cveItems = Array.from(document.querySelectorAll(".sg-cve-item"));
+      const cveEmpty = document.getElementById("cveEmpty");
+      let activeStack = "all";
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        const minCvss = Number(cvssRange.value);
+        cvssValue.textContent = minCvss.toFixed(1);
+        let visible = 0;
+        cveItems.forEach((item) => {
+          const stackOk = activeStack === "all" || item.dataset.stack === activeStack;
+          const cvssOk = Number(item.dataset.cvss) >= minCvss;
+          const textOk = !q || item.textContent.toLowerCase().includes(q);
+          const show = stackOk && cvssOk && textOk;
+          item.style.display = show ? "" : "none";
+          if (show) visible += 1;
+        });
+        cveEmpty.style.display = visible === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+      cvssRange.addEventListener("input", applyFilters);
+      document.querySelectorAll("[data-stack]").forEach((chip) => {
+        if (!chip.classList.contains("sg-chip")) return;
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".sg-chip").forEach((c) => c.classList.remove("is-active"));
+          chip.classList.add("is-active");
+          activeStack = chip.dataset.stack;
+          applyFilters();
+        });
+      });
+      applyFilters();
+
+      // Teste de curva elástica
+      const motionTrack = document.getElementById("motionTrack");
+      document.getElementById("btnTestMotion").addEventListener("click", () => {
+        motionTrack.classList.toggle("is-end");
+      });
+
+      // Simulação rápida de varredura na ilha dinâmica
+      const btnScan = document.getElementById("btnSimulateScan");
+      const statusTitle = document.getElementById("scanStatusTitle");
+      const statusSub = document.getElementById("scanStatusSub");
+      btnScan.addEventListener("click", () => {
+        btnScan.disabled = true;
+        statusTitle.textContent = "Varrendo 122 projetos...";
+        statusSub.textContent = "Consultando NVD + Firecrawl";
+        setTimeout(() => {
+          statusTitle.textContent = "Varredura concluída";
+          statusSub.textContent = "5 alertas exigem revisão manual";
+          btnScan.disabled = false;
+          showToast("Varredura concluída — 5 alertas encontrados.");
+        }, 1100);
+      });
+
+      // Calendário dezembro 2026 (1º = terça-feira)
+      const calGrid = document.getElementById("calGrid");
+      const calLabel = document.getElementById("calSelectedLabel");
+      const dows = ["D", "S", "T", "Q", "Q", "S", "S"];
+      const alertDays = new Set([3, 11, 18, 29]);
+      dows.forEach((d) => {
+        const el = document.createElement("div");
+        el.className = "sg-cal-dow";
+        el.textContent = d;
+        calGrid.appendChild(el);
+      });
+      for (let pad = 0; pad < 2; pad++) {
+        calGrid.appendChild(document.createElement("div"));
+      }
+      for (let day = 1; day <= 31; day++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sg-cal-day" + (day === 29 ? " is-selected" : "") + (alertDays.has(day) ? " has-alert" : "");
+        btn.textContent = String(day);
+        btn.addEventListener("click", () => {
+          calGrid.querySelectorAll(".sg-cal-day").forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          calLabel.textContent = alertDays.has(day)
+            ? "Dia " + day + " · alertas registrados"
+            : "Dia " + day + " selecionado";
+        });
+        calGrid.appendChild(btn);
+      }
+
+      // Dock inferior em vidro
+      document.querySelectorAll(".sg-dock-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".sg-dock-btn").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          showToast("Visualização: " + btn.textContent);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

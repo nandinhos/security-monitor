@@ -1,0 +1,363 @@
+/* ============================================================================
+ * Soft Glass UI · Tokens Canônicos (extraídos de soft-glass-ui-nando.nandinhos.chatgpt.site)
+ * Fiel ao docs/DESIGN.md e à referência visual ao vivo (glass.css + responsive.css)
+ * ============================================================================ */
+
+/* Fonte DM Sans variável empacotada localmente via @fontsource-variable/dm-sans */
+
+:root {
+  /* Texto e destaque */
+  --sg-ink: #171e32;
+  --sg-muted: #616c81;
+  --sg-cobalt: #075fce;
+  --sg-cobalt-alt: #0058c5;
+  --sg-focus: #148bff;
+  --sg-connector: #6293d5;
+
+  /* Controles dinâmicos */
+  --sg-shadow: 0.12;
+  --sg-shine: 0.92;
+  --sg-depth: 1;
+  --sg-haze: 0.5;
+  --sg-glass-alpha: 0.72;
+
+  /* Curva elástica oficial */
+  --sg-spring: cubic-bezier(0.2, 0.86, 0.24, 1.22);
+
+  /* Superfície e fundo */
+  --sg-bg-fallback: #dbe1ee;
+  --sg-bg:
+    radial-gradient(ellipse at 8% 16%, #d4e4ff 0, transparent 26%),
+    radial-gradient(ellipse at 92% 80%, #b7cae9 0, transparent 40%),
+    linear-gradient(158deg, #f1f2f6, #dce2f0 51%, #cbd5e9);
+
+  /* Prata elevado */
+  --sg-silver: linear-gradient(145deg, #fafbff9e, #e7eaf2a6 40%, #dde2eecc);
+
+  /* Sombras neumórficas exatas */
+  --sg-out:
+    calc(8px * var(--sg-depth)) calc(13px * var(--sg-depth)) 24px rgba(49, 64, 109, 0.23),
+    -8px -9px 19px #ffffffde,
+    inset 1.5px 2px 3px rgba(255, 255, 255, var(--sg-shine)),
+    inset -1px -2px 4px #8999b33b;
+
+  --sg-small:
+    4px 7px 13px #3c4d7b40,
+    -5px -6px 12px #ffffffed,
+    inset 1px 2px 3px #fff9,
+    inset -1px -2px 3px #98a5be40;
+
+  --sg-in:
+    inset 3px 5px 10px #5766804a,
+    inset -3px -4px 7px #ffffffdb,
+    0 1px 2px #ffffffdb;
+
+  /* Gradiente cobalto ativo + brilho */
+  --sg-blue: linear-gradient(#429eff 0%, #0869e8 56%, #3496f2 100%);
+  --sg-bs:
+    0 6px 14px #0a53b95c,
+    0 0 22px #237cf43d,
+    inset 0 2px 5px #ffffffa6,
+    inset 0 -2px 3px #0452a880,
+    0 1px 1px #fff;
+
+  /* Superfícies escuras (botão Cancel, toast, Ilha dinâmica) */
+  --sg-dark: linear-gradient(#48526a, #222943 58%, #384f87);
+  --sg-dark-shadow: 0 7px 16px #29397452, inset 0 2px 4px #fff7;
+  --sg-island: linear-gradient(178deg, #323749, #101525 66%, #1d3261);
+
+  /* Vidro translúcido */
+  --sg-glass-bg: linear-gradient(145deg, #ffffff85, #edf4ff5e);
+  --sg-glass-border: #ffffff9c;
+  --sg-glass-shadow:
+    inset 0 1px 3px #ffffff,
+    inset 0 -1px 4px #ffffff82,
+    0 8px 16px #17397933;
+
+  /* Superfícies rebaixadas */
+  --sg-inset-bg: #d6dce8;
+  --sg-track-bg: #d2d8e4;
+  --sg-switch-bg: #dce1ed;
+  --sg-dot-bg: #ced5e5;
+
+  /* Anel de progresso */
+  --sg-ring-grad: conic-gradient(from -65deg, #7fcfff, #0667ef 52%, #4bbafa 78%, #e4eaf5 78%);
+
+  /* Semântica CVE (harmonizada com o Soft Glass UI) */
+  --sg-crit-bg: rgba(217, 45, 66, 0.12);
+  --sg-crit-ink: #b41f36;
+  --sg-crit-dot: #e12d47;
+  --sg-high-bg: rgba(226, 109, 14, 0.13);
+  --sg-high-ink: #a84a06;
+  --sg-high-dot: #eb7211;
+  --sg-med-bg: rgba(202, 148, 0, 0.14);
+  --sg-med-ink: #805c00;
+  --sg-med-dot: #d49b00;
+  --sg-ok-bg: rgba(16, 148, 104, 0.12);
+  --sg-ok-ink: #0b6e4e;
+  --sg-ok-dot: #12a072;
+}
+
+.sg-body {
+  background-color: var(--sg-bg-fallback);
+  background-image: var(--sg-bg);
+  background-attachment: fixed;
+  color: var(--sg-ink);
+  font: 550 16px/1.36 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.sg-raised {
+  background: var(--sg-silver);
+  border-radius: 1.5em;
+  box-shadow: var(--sg-out);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+}
+
+.sg-small-raised {
+  background: var(--sg-silver);
+  box-shadow: var(--sg-small);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.sg-inset {
+  background: var(--sg-inset-bg);
+  box-shadow: var(--sg-in);
+  border-radius: 1.15em;
+}
+
+.sg-glass {
+  background: var(--sg-glass-bg);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--sg-glass-border);
+  box-shadow: var(--sg-glass-shadow);
+}
+
+.sg-active {
+  background: var(--sg-blue);
+  color: #ffffff;
+  box-shadow: var(--sg-bs);
+}
+
+.sg-dark-surface {
+  background: var(--sg-dark);
+  color: #ffffff;
+  box-shadow: var(--sg-dark-shadow);
+}
+
+/* Botões e transições elásticas oficiais (Soft Glass UI spring) */
+.sg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 360ms var(--sg-spring),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease,
+    filter 200ms ease;
+}
+
+.sg-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.sg-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+  transition-duration: 120ms;
+}
+
+.sg-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(20, 139, 255, 0.45), var(--sg-small);
+}
+
+.sg-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.sg-btn-primary {
+  background: var(--sg-blue);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: var(--sg-bs);
+}
+
+.sg-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow:
+    0 10px 22px #0a53b966,
+    0 0 28px #237cf44f,
+    inset 0 2px 5px #ffffffba,
+    inset 0 -2px 3px #0452a880,
+    0 1px 1px #fff;
+}
+
+.sg-btn-raised {
+  background: var(--sg-silver);
+  color: var(--sg-ink);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: var(--sg-small);
+}
+
+.sg-pill-tab {
+  border-radius: 999px;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 340ms var(--sg-spring),
+    background 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease,
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-pill-tab:hover {
+  transform: translateY(-1px);
+}
+
+.sg-pill-tab:active {
+  transform: scale(0.95);
+  transition-duration: 110ms;
+}
+
+/* Switch Soft Glass UI matematicamente contido (52x30px, thumb 22px, margem 4px) */
+.sg-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: var(--sg-switch-bg);
+  box-shadow: var(--sg-in);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition:
+    background 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms var(--sg-spring);
+}
+
+.sg-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(20, 139, 255, 0.45), var(--sg-in);
+}
+
+.sg-switch[aria-checked='true'] {
+  background: var(--sg-blue);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow:
+    inset 0 2px 5px rgba(4, 58, 128, 0.35),
+    0 5px 14px rgba(10, 83, 185, 0.30);
+}
+
+.sg-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, #ffffff, #edf2fa);
+  box-shadow:
+    0 3px 8px rgba(32, 48, 86, 0.28),
+    inset 0 1px 1px #ffffff;
+  pointer-events: none;
+  transform: translateX(0);
+  transition:
+    transform 420ms var(--sg-spring),
+    width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-switch[aria-checked='true'] .sg-switch-thumb {
+  transform: translateX(22px);
+}
+
+.sg-switch:active .sg-switch-thumb {
+  width: 26px;
+}
+
+.sg-switch[aria-checked='true']:active .sg-switch-thumb {
+  transform: translateX(18px);
+}
+
+/* Micro-elevação suave para cards de alerta */
+.sg-alert-card {
+  transition:
+    transform 360ms var(--sg-spring),
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-alert-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    7px 11px 20px rgba(49, 64, 109, 0.22),
+    -6px -7px 14px #ffffffed,
+    inset 1px 2px 3px #fff9,
+    inset -1px -2px 3px #98a5be40;
+}
+
+/* Estado resolvido (somente cards triados/resolvidos): verde claro Soft Glass */
+.sg-alert-resolved {
+  background: linear-gradient(145deg, rgba(232, 251, 243, 0.88), rgba(214, 245, 232, 0.78) 52%, rgba(203, 240, 224, 0.84));
+  border-color: rgba(18, 160, 114, 0.26);
+  box-shadow:
+    4px 7px 13px rgba(16, 128, 92, 0.14),
+    -5px -6px 12px rgba(255, 255, 255, 0.90),
+    inset 1px 2px 3px rgba(255, 255, 255, 0.78),
+    inset -1px -2px 3px rgba(18, 160, 114, 0.14);
+}
+
+.sg-alert-resolved:hover {
+  box-shadow:
+    7px 11px 20px rgba(16, 128, 92, 0.18),
+    -6px -7px 14px rgba(255, 255, 255, 0.92),
+    inset 1px 2px 3px rgba(255, 255, 255, 0.82),
+    inset -1px -2px 3px rgba(18, 160, 114, 0.16);
+}
+
+.sg-board-grid {
+  max-width: 1220px;
+  width: 91%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5%;
+  padding: clamp(30px, 4.8vw, 72px) 0 80px;
+}
+
+@media (max-width: 1039px) {
+  .sg-board-grid {
+    max-width: 850px;
+    width: 89%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 7%;
+  }
+}
+
+@media (max-width: 699px) {
+  .sg-board-grid {
+    width: min(86%, 392px);
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
